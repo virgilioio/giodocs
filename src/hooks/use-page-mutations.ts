@@ -704,7 +704,7 @@ export function useDuplicatePage() {
      *  stays where it is. */
     mutationFn: async (input: string | { pageId: string; quiet?: boolean; silent?: boolean }) => {
       const pageId = typeof input === "string" ? input : input.pageId;
-      const { data: srcRow, error: e1 } = await supabase
+      const { data: src, error: e1 } = await supabase
         .from("pages")
         .select(
           "title, icon, props, blocks, access_type, parent_id, database_id, is_database, cover",
@@ -712,18 +712,6 @@ export function useDuplicatePage() {
         .eq("id", pageId)
         .maybeSingle();
       if (e1) throw e1;
-      const src = srcRow as unknown as Pick<
-        PageFull,
-        | "title"
-        | "icon"
-        | "props"
-        | "blocks"
-        | "access_type"
-        | "parent_id"
-        | "database_id"
-        | "is_database"
-        | "cover"
-      > | null;
       if (!src) throw new Error("Original page not found");
       const srcCover = readCover(src.cover);
 
@@ -789,11 +777,7 @@ export function useDuplicatePage() {
       // which exists now). A cover that can't be copied is left behind.
       if (srcCover) {
         const cover = await copyCover(srcCover, id);
-        if (cover)
-          await supabase
-            .from("pages")
-            .update({ cover } as never)
-            .eq("id", id);
+        if (cover) await supabase.from("pages").update({ cover }).eq("id", id);
       }
       const { data, error } = await supabase
         .from("pages")
@@ -1221,10 +1205,7 @@ export function useSetPageCover() {
       cover: PageCover | null;
       previous?: PageCover | null;
     }) => {
-      const { error } = await supabase
-        .from("pages")
-        .update({ cover: v.cover } as never)
-        .eq("id", v.pageId);
+      const { error } = await supabase.from("pages").update({ cover: v.cover }).eq("id", v.pageId);
       if (error) throw error;
     },
     onMutate: async (v) => {

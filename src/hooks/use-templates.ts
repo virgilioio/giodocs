@@ -29,7 +29,7 @@ type TemplateContent = {
   blocks: unknown;
   parent_id: string | null;
   database_id: string | null;
-  cover?: unknown;
+  cover: unknown;
 };
 
 async function fetchTemplateContent(templateId: string): Promise<TemplateContent> {
@@ -40,7 +40,7 @@ async function fetchTemplateContent(templateId: string): Promise<TemplateContent
     .maybeSingle();
   if (error) throw error;
   if (!data) throw new Error("That template is no longer there.");
-  return data as unknown as TemplateContent;
+  return data as TemplateContent;
 }
 
 export function useSetTemplate() {
@@ -127,11 +127,7 @@ export async function applyTemplate(
     title: current.title.trim() ? current.title : tpl.title,
     ...(sameDatabase ? { props: mergeTemplateProps(current.props, tplProps) as never } : {}),
   };
-  // `cover` joins the generated types when its migration is applied.
-  const { error } = await supabase
-    .from("pages")
-    .update(patch as never)
-    .eq("id", pageId);
+  const { error } = await supabase.from("pages").update(patch).eq("id", pageId);
   if (error) throw error;
   const { data, error: e2 } = await supabase
     .from("pages")

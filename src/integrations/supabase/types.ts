@@ -19,6 +19,7 @@ export type Database = {
           domain: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           domain: string
           workspace_id: string
@@ -53,6 +54,7 @@ export type Database = {
           thread_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           block_id?: string | null
@@ -116,6 +118,7 @@ export type Database = {
           path: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -161,6 +164,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           page_id: string
           prop_key: string
@@ -204,6 +208,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           emoji?: string | null
           favorite_pages?: string[]
@@ -240,6 +245,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           block_id?: string | null
@@ -303,6 +309,7 @@ export type Database = {
           role: Database["public"]["Enums"]["member_role"] | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_email: string
           detail?: string | null
@@ -345,6 +352,7 @@ export type Database = {
           page_id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           capability?: string
           created_at?: string
@@ -387,6 +395,7 @@ export type Database = {
           token: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -424,6 +433,7 @@ export type Database = {
           verified_at: string
           verified_by: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           page_id: string
@@ -455,38 +465,39 @@ export type Database = {
       }
       page_versions: {
         Row: {
-          blocks: Json
+          blocks: NonNullable<Json>
           created_at: string
           edited_at: string | null
           edited_by: string | null
           icon: string | null
           id: string
           page_id: string
-          props: Json
+          props: NonNullable<Json>
           title: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
-          blocks: Json
+          blocks: NonNullable<Json>
           created_at?: string
           edited_at?: string | null
           edited_by?: string | null
           icon?: string | null
           id?: string
           page_id: string
-          props: Json
+          props: NonNullable<Json>
           title: string
           workspace_id: string
         }
         Update: {
-          blocks?: Json
+          blocks?: NonNullable<Json>
           created_at?: string
           edited_at?: string | null
           edited_by?: string | null
           icon?: string | null
           id?: string
           page_id?: string
-          props?: Json
+          props?: NonNullable<Json>
           title?: string
           workspace_id?: string
         }
@@ -521,6 +532,7 @@ export type Database = {
           visited_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           page_id: string
           user_id: string
@@ -554,7 +566,8 @@ export type Database = {
         Row: {
           access_type: string
           archived_at: string | null
-          blocks: Json
+          blocks: NonNullable<Json>
+          cover: Json | null
           created_at: string
           created_by: string | null
           database_id: string | null
@@ -567,7 +580,7 @@ export type Database = {
           page_layout: Json | null
           parent_id: string | null
           position: number | null
-          props: Json
+          props: NonNullable<Json>
           row_number: number | null
           search_tsv: unknown
           task_config: Json | null
@@ -577,11 +590,14 @@ export type Database = {
           verified_by: string | null
           workspace_id: string
           ws_role: string
+          can_edit_page_row: boolean | null
         }
+        ComputedFields: "can_edit_page_row"
         Insert: {
           access_type?: string
           archived_at?: string | null
-          blocks?: Json
+          blocks?: NonNullable<Json>
+          cover?: Json | null
           created_at?: string
           created_by?: string | null
           database_id?: string | null
@@ -594,7 +610,7 @@ export type Database = {
           page_layout?: Json | null
           parent_id?: string | null
           position?: number | null
-          props?: Json
+          props?: NonNullable<Json>
           row_number?: number | null
           search_tsv?: unknown
           task_config?: Json | null
@@ -608,7 +624,8 @@ export type Database = {
         Update: {
           access_type?: string
           archived_at?: string | null
-          blocks?: Json
+          blocks?: NonNullable<Json>
+          cover?: Json | null
           created_at?: string
           created_by?: string | null
           database_id?: string | null
@@ -621,7 +638,7 @@ export type Database = {
           page_layout?: Json | null
           parent_id?: string | null
           position?: number | null
-          props?: Json
+          props?: NonNullable<Json>
           row_number?: number | null
           search_tsv?: unknown
           task_config?: Json | null
@@ -688,6 +705,7 @@ export type Database = {
           full_name: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_face?: number
           avatar_ink?: string
@@ -713,7 +731,7 @@ export type Database = {
       property_defs: {
         Row: {
           archived_at: string | null
-          config: Json
+          config: NonNullable<Json>
           created_at: string
           created_by: string | null
           database_id: string
@@ -723,14 +741,16 @@ export type Database = {
           key: string
           label: string
           open_values: boolean
-          options: Json
+          options: NonNullable<Json>
           position: number
           type: Database["public"]["Enums"]["property_type"]
           workspace_id: string
+          property_default_value: Json | null
         }
+        ComputedFields: "property_default_value"
         Insert: {
           archived_at?: string | null
-          config?: Json
+          config?: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           database_id: string
@@ -740,14 +760,14 @@ export type Database = {
           key: string
           label: string
           open_values?: boolean
-          options?: Json
+          options?: NonNullable<Json>
           position?: number
           type: Database["public"]["Enums"]["property_type"]
           workspace_id: string
         }
         Update: {
           archived_at?: string | null
-          config?: Json
+          config?: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           database_id?: string
@@ -757,7 +777,7 @@ export type Database = {
           key?: string
           label?: string
           open_values?: boolean
-          options?: Json
+          options?: NonNullable<Json>
           position?: number
           type?: Database["public"]["Enums"]["property_type"]
           workspace_id?: string
@@ -793,25 +813,26 @@ export type Database = {
           def_id: string
           id: string
           new_type: Database["public"]["Enums"]["property_type"]
-          old_config: Json
+          old_config: NonNullable<Json>
           old_open_values: boolean
-          old_options: Json
+          old_options: NonNullable<Json>
           old_type: Database["public"]["Enums"]["property_type"]
-          old_values: Json
+          old_values: NonNullable<Json>
           undone_at: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           changed_by?: string
           created_at?: string
           def_id: string
           id?: string
           new_type: Database["public"]["Enums"]["property_type"]
-          old_config?: Json
+          old_config?: NonNullable<Json>
           old_open_values?: boolean
-          old_options?: Json
+          old_options?: NonNullable<Json>
           old_type: Database["public"]["Enums"]["property_type"]
-          old_values?: Json
+          old_values?: NonNullable<Json>
           undone_at?: string | null
           workspace_id: string
         }
@@ -821,11 +842,11 @@ export type Database = {
           def_id?: string
           id?: string
           new_type?: Database["public"]["Enums"]["property_type"]
-          old_config?: Json
+          old_config?: NonNullable<Json>
           old_open_values?: boolean
-          old_options?: Json
+          old_options?: NonNullable<Json>
           old_type?: Database["public"]["Enums"]["property_type"]
-          old_values?: Json
+          old_values?: NonNullable<Json>
           undone_at?: string | null
           workspace_id?: string
         }
@@ -841,10 +862,10 @@ export type Database = {
       }
       views: {
         Row: {
-          config: Json
+          config: NonNullable<Json>
           created_at: string
           database_id: string
-          filter: Json
+          filter: NonNullable<Json>
           group_by: string | null
           icon: string | null
           id: string
@@ -853,14 +874,15 @@ export type Database = {
           owner_id: string
           position: number
           scope: Database["public"]["Enums"]["view_scope"]
-          sort: Json
+          sort: NonNullable<Json>
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
-          config?: Json
+          config?: NonNullable<Json>
           created_at?: string
           database_id: string
-          filter?: Json
+          filter?: NonNullable<Json>
           group_by?: string | null
           icon?: string | null
           id?: string
@@ -869,14 +891,14 @@ export type Database = {
           owner_id: string
           position?: number
           scope?: Database["public"]["Enums"]["view_scope"]
-          sort?: Json
+          sort?: NonNullable<Json>
           workspace_id: string
         }
         Update: {
-          config?: Json
+          config?: NonNullable<Json>
           created_at?: string
           database_id?: string
-          filter?: Json
+          filter?: NonNullable<Json>
           group_by?: string | null
           icon?: string | null
           id?: string
@@ -885,7 +907,7 @@ export type Database = {
           owner_id?: string
           position?: number
           scope?: Database["public"]["Enums"]["view_scope"]
-          sort?: Json
+          sort?: NonNullable<Json>
           workspace_id?: string
         }
         Relationships: [
@@ -923,10 +945,12 @@ export type Database = {
           id: string
           invited_at: string
           invited_by: string | null
+          revoked_at: string | null
           role: Database["public"]["Enums"]["member_role"]
           token: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           accepted_by?: string | null
@@ -937,6 +961,7 @@ export type Database = {
           id?: string
           invited_at?: string
           invited_by?: string | null
+          revoked_at?: string | null
           role?: Database["public"]["Enums"]["member_role"]
           token?: string
           workspace_id: string
@@ -951,6 +976,7 @@ export type Database = {
           id?: string
           invited_at?: string
           invited_by?: string | null
+          revoked_at?: string | null
           role?: Database["public"]["Enums"]["member_role"]
           token?: string
           workspace_id?: string
@@ -972,6 +998,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           role?: Database["public"]["Enums"]["member_role"]
@@ -1012,6 +1039,7 @@ export type Database = {
           slug: string
           stale_days: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           icon?: string
@@ -1049,6 +1077,7 @@ export type Database = {
           role: Database["public"]["Enums"]["member_role"] | null
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           accepted_by?: string | null
@@ -1099,6 +1128,7 @@ export type Database = {
           token: string | null
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           accepted_by?: string | null
@@ -1167,7 +1197,12 @@ export type Database = {
       block_search_text: { Args: { b: Json }; Returns: string }
       can_edit_page: { Args: { p_page: string }; Returns: boolean }
       can_edit_page_row: {
-        Args: { p: Database["public"]["Tables"]["pages"]["Row"] }
+        Args: {
+          p: Omit<
+            Database["public"]["Tables"]["pages"]["Row"],
+            Database["public"]["Tables"]["pages"]["ComputedFields"]
+          >
+        }
         Returns: boolean
       }
       can_manage_page_access: { Args: { p_page: string }; Returns: boolean }
@@ -1194,6 +1229,7 @@ export type Database = {
           id: string
           invited_at: string
           invited_by: string | null
+          revoked_at: string | null
           role: Database["public"]["Enums"]["member_role"]
           token: string
           workspace_id: string
@@ -1214,7 +1250,10 @@ export type Database = {
       }
       database_is_public: { Args: { p_db: string }; Returns: boolean }
       delete_page: { Args: { p_page: string }; Returns: undefined }
-      deliver_date_reminders: { Args: never; Returns: number }
+      deliver_date_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       domain_status: { Args: { p_email: string }; Returns: string }
       dup_view_json: { Args: { j: Json; m: Json }; Returns: Json }
       duplicate_database: { Args: { p_database: string }; Returns: string }
@@ -1232,10 +1271,10 @@ export type Database = {
           p_view: string
         }
         Returns: {
-          config: Json
+          config: NonNullable<Json>
           created_at: string
           database_id: string
-          filter: Json
+          filter: NonNullable<Json>
           group_by: string | null
           icon: string | null
           id: string
@@ -1244,7 +1283,7 @@ export type Database = {
           owner_id: string
           position: number
           scope: Database["public"]["Enums"]["view_scope"]
-          sort: Json
+          sort: NonNullable<Json>
           workspace_id: string
         }
         SetofOptions: {
@@ -1269,6 +1308,7 @@ export type Database = {
           workspace_name: string
         }[]
       }
+      invite_renew_request: { Args: { p_token: string }; Returns: Json }
       is_member: { Args: { p_ws: string }; Returns: boolean }
       is_owner: { Args: { p_ws: string }; Returns: boolean }
       leave_workspace: { Args: { p_workspace: string }; Returns: undefined }
@@ -1311,7 +1351,7 @@ export type Database = {
         Args: { p_def: string }
         Returns: {
           archived_at: string | null
-          config: Json
+          config: NonNullable<Json>
           created_at: string
           created_by: string | null
           database_id: string
@@ -1321,7 +1361,7 @@ export type Database = {
           key: string
           label: string
           open_values: boolean
-          options: Json
+          options: NonNullable<Json>
           position: number
           type: Database["public"]["Enums"]["property_type"]
           workspace_id: string
@@ -1357,6 +1397,10 @@ export type Database = {
         }
         Returns: Json
       }
+      os_invite_action: {
+        Args: { p_action: string; p_actor_email: string; p_email: string }
+        Returns: Json
+      }
       os_resend_invite: {
         Args: {
           p_actor_email: string
@@ -1382,6 +1426,10 @@ export type Database = {
           b: Json
           ord: number[]
         }[]
+      }
+      page_cover_ok: {
+        Args: { p_cover: Json; p_page: string; p_workspace: string }
+        Returns: boolean
       }
       page_images_gc: {
         Args: { p_page: string; p_paths: string[] }
@@ -1424,13 +1472,21 @@ export type Database = {
       }
       prop_value_words: {
         Args: {
-          d: Database["public"]["Tables"]["property_defs"]["Row"]
+          d: Omit<
+            Database["public"]["Tables"]["property_defs"]["Row"],
+            Database["public"]["Tables"]["property_defs"]["ComputedFields"]
+          >
           v: Json
         }
         Returns: string[]
       }
       property_default_value: {
-        Args: { d: Database["public"]["Tables"]["property_defs"]["Row"] }
+        Args: {
+          d: Omit<
+            Database["public"]["Tables"]["property_defs"]["Row"],
+            Database["public"]["Tables"]["property_defs"]["ComputedFields"]
+          >
+        }
         Returns: Json
       }
       public_database_json: {
@@ -1457,10 +1513,10 @@ export type Database = {
       publish_view: {
         Args: { p_view: string }
         Returns: {
-          config: Json
+          config: NonNullable<Json>
           created_at: string
           database_id: string
-          filter: Json
+          filter: NonNullable<Json>
           group_by: string | null
           icon: string | null
           id: string
@@ -1469,7 +1525,7 @@ export type Database = {
           owner_id: string
           position: number
           scope: Database["public"]["Enums"]["view_scope"]
-          sort: Json
+          sort: NonNullable<Json>
           workspace_id: string
         }
         SetofOptions: {
@@ -1567,7 +1623,8 @@ export type Database = {
         Returns: {
           access_type: string
           archived_at: string | null
-          blocks: Json
+          blocks: NonNullable<Json>
+          cover: Json | null
           created_at: string
           created_by: string | null
           database_id: string | null
@@ -1580,7 +1637,7 @@ export type Database = {
           page_layout: Json | null
           parent_id: string | null
           position: number | null
-          props: Json
+          props: NonNullable<Json>
           row_number: number | null
           search_tsv: unknown
           task_config: Json | null
@@ -1633,7 +1690,8 @@ export type Database = {
         Returns: {
           access_type: string
           archived_at: string | null
-          blocks: Json
+          blocks: NonNullable<Json>
+          cover: Json | null
           created_at: string
           created_by: string | null
           database_id: string | null
@@ -1646,7 +1704,7 @@ export type Database = {
           page_layout: Json | null
           parent_id: string | null
           position: number | null
-          props: Json
+          props: NonNullable<Json>
           row_number: number | null
           search_tsv: unknown
           task_config: Json | null

@@ -99,10 +99,17 @@ async function fetchMembers(ws: string) {
  *  instead of cutting off at a fixed count. */
 const PROP_PAGE = 1000;
 
+/** A property as `select("*")` returns it: its stored columns, without
+ *  the computed `property_default_value`. */
+type PropDefStored = Omit<
+  Database["public"]["Tables"]["property_defs"]["Row"],
+  "property_default_value"
+>;
+
 /** Live properties only: archived ones are hidden from pages, views,
  *  filters and pickers (their values stay on the pages). */
 async function fetchPropDefs(ws: string) {
-  const out: Database["public"]["Tables"]["property_defs"]["Row"][] = [];
+  const out: PropDefStored[] = [];
   for (let from = 0; ; from += PROP_PAGE) {
     const { data, error } = await supabase
       .from("property_defs")
@@ -120,7 +127,7 @@ async function fetchPropDefs(ws: string) {
 
 /** Every property, archived included — for Settings › Properties. */
 async function fetchAllPropDefs(ws: string) {
-  const out: Database["public"]["Tables"]["property_defs"]["Row"][] = [];
+  const out: PropDefStored[] = [];
   for (let from = 0; ; from += PROP_PAGE) {
     const { data, error } = await supabase
       .from("property_defs")
