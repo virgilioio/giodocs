@@ -9,7 +9,7 @@ const PAGE_LIST_COLUMNS =
   "id, title, icon, props, verified_at, verified_by, edited_at, edited_by, created_at, created_by, access_type, archived_at, parent_id, database_id, is_database, position, task_config, page_layout, row_number";
 
 const PAGE_FULL_COLUMNS =
-  "id, workspace_id, title, icon, props, blocks, access_type, ws_role, verified_at, verified_by, edited_at, edited_by, created_by, created_at, deleted_at, archived_at, template_at, parent_id, database_id, is_database, position, task_config, row_number";
+  "id, workspace_id, title, icon, props, blocks, access_type, ws_role, verified_at, verified_by, edited_at, edited_by, created_by, created_at, deleted_at, archived_at, template_at, parent_id, database_id, is_database, position, task_config, row_number, cover";
 
 /** Supabase hands back at most 1000 rows per request, whatever `limit` asks
  *  for. Lists that can outgrow that are read a page at a time in a stable
@@ -99,10 +99,17 @@ async function fetchMembers(ws: string) {
  *  instead of cutting off at a fixed count. */
 const PROP_PAGE = 1000;
 
+/** A property as `select("*")` returns it: its stored columns, without
+ *  the computed `property_default_value`. */
+type PropDefStored = Omit<
+  Database["public"]["Tables"]["property_defs"]["Row"],
+  "property_default_value"
+>;
+
 /** Live properties only: archived ones are hidden from pages, views,
  *  filters and pickers (their values stay on the pages). */
 async function fetchPropDefs(ws: string) {
-  const out: Database["public"]["Tables"]["property_defs"]["Row"][] = [];
+  const out: PropDefStored[] = [];
   for (let from = 0; ; from += PROP_PAGE) {
     const { data, error } = await supabase
       .from("property_defs")
@@ -120,7 +127,7 @@ async function fetchPropDefs(ws: string) {
 
 /** Every property, archived included — for Settings › Properties. */
 async function fetchAllPropDefs(ws: string) {
-  const out: Database["public"]["Tables"]["property_defs"]["Row"][] = [];
+  const out: PropDefStored[] = [];
   for (let from = 0; ; from += PROP_PAGE) {
     const { data, error } = await supabase
       .from("property_defs")
