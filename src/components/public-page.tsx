@@ -34,6 +34,16 @@ const FRAME_CSS = `
   .pub-children li { margin: 4px 0; }
   .pub-children a { color: inherit; text-decoration: none; border-bottom: 1px solid rgba(13,13,9,.2); }
   @media screen { body { max-width: 760px; margin: 0 auto; } body.pub-wide { max-width: 1180px; } }
+  /* The page's appearance (page-appearance.ts), as in the app. */
+  body[data-font="serif"], body[data-font="serif"] h1, body[data-font="serif"] h2, body[data-font="serif"] h3, body[data-font="serif"] h4 { font-family: 'Newsreader', Georgia, serif; }
+  body[data-font="mono"], body[data-font="mono"] h1, body[data-font="mono"] h2, body[data-font="mono"] h3, body[data-font="mono"] h4 { font-family: 'Spline Sans Mono', ui-monospace, monospace; }
+  body[data-small="1"] { font-size: 14px; line-height: 1.55; }
+  body[data-small="1"] h1.title { font-size: 32px; }
+  body[data-small="1"] h1 { font-size: 26px; }
+  body[data-small="1"] h2 { font-size: 21px; }
+  body[data-small="1"] h3 { font-size: 18px; }
+  body[data-small="1"] table { font-size: 13px; }
+  @media screen { body[data-wide="1"] { max-width: 1040px; } }
   /* The page's cover, across the whole frame (page-cover.ts). */
   .pub-cover { position: relative; height: clamp(160px, 28vh, 280px); overflow: hidden; background: var(--color-sunken); margin: 0 0 26px; }
   @media screen { .pub-cover { margin: -30px calc(50% - 50vw) 26px; width: 100vw; } html { overflow-x: hidden; } }

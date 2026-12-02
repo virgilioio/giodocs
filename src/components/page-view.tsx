@@ -28,7 +28,12 @@ import {
 } from "@/hooks/use-page-mutations";
 
 import { usePrefs } from "@/lib/preferences";
-import { usePageAppearance } from "@/lib/page-appearance";
+import {
+  clearLocalAppearance,
+  readLocalAppearance,
+  shouldCarryOver,
+  usePageAppearance,
+} from "@/lib/page-appearance";
 import { Popover } from "./popover";
 import { EmojiPicker } from "./emoji-picker";
 import { AddCoverButton, CoverPicker, PageCoverBanner } from "./page-cover";
@@ -1655,7 +1660,7 @@ export function PageEditor({ pageId }: { pageId: string }) {
   }, [pageId]);
 
   const { prefs } = usePrefs();
-  const { app } = usePageAppearance(pageId);
+  const { app, set: setAppearance, replace: replaceAppearance } = usePageAppearance(pageId);
   useEffect(() => {
     setDateModeForPageView(prefs.dateFormat);
   }, [prefs.dateFormat]);
@@ -2038,6 +2043,17 @@ export function PageEditor({ pageId }: { pageId: string }) {
   // Only call a page view-only once its access list has loaded, so a page
   // you can edit never flashes read-only.
   const viewOnly = !!page && !accessQ.isPending && !canEditPage;
+  // A choice this browser made before appearance was the page's (font,
+  // Small text, Full width, Lock editing) is saved to the page once, by
+  // someone who can edit it, when the page has none yet.
+  const appearanceStored = page?.appearance;
+  useEffect(() => {
+    if (!page || accessQ.isPending) return;
+    const local = readLocalAppearance(page.id);
+    if (!local) return;
+    if (shouldCarryOver(appearanceStored, local, canEditPage)) replaceAppearance(local);
+    if (canEditPage || appearanceStored) clearLocalAppearance(page.id);
+  }, [page, accessQ.isPending, canEditPage, appearanceStored, replaceAppearance]);
   const showTemplatePicker =
     !!page && !page.template_at && canEditPage && !app.locked && !wroteSomething &&
     !(titleDraft ?? "").trim() && isBlankPage(page.title, page.blocks);
@@ -2255,6 +2271,28 @@ export function PageEditor({ pageId }: { pageId: string }) {
           <span className="text-meta text-muted">
             Edited {relTime(page.edited_at)} · {editorName}
           </span>
+          {app.locked ? (
+            <>
+              <span className="text-rule">·</span>
+              {canEditPage ? (
+                <button
+                  type="button"
+                  onClick={() => setAppearance("locked", false)}
+                  className="rounded-md bg-sunken px-1.5 text-caption text-secondary hover:bg-rail"
+                  title="Locked for everyone so nobody edits it by accident. Click to unlock."
+                >
+                  Locked
+                </button>
+              ) : (
+                <span
+                  className="rounded-md bg-sunken px-1.5 text-caption text-secondary"
+                  title="Locked so nobody edits it by accident."
+                >
+                  Locked
+                </span>
+              )}
+            </>
+          ) : null}
           {viewOnly ? (
             <>
               <span className="text-rule">·</span>

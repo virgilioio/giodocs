@@ -280,7 +280,7 @@ export type PageActionsHandlers = {
 
 export function PageActionsMenu({
   open, onClose, page, workspaceName, memberCount, access, appearance,
-  onAppearance, handlers, favorite = false, sheet = false,
+  onAppearance, appearanceReadOnly = false, handlers, favorite = false, sheet = false,
 }: {
   /** Phones: an "Actions" sheet from the bottom instead of a menu. */
   sheet?: boolean;
@@ -294,8 +294,16 @@ export function PageActionsMenu({
   access: PageAccessRow[];
   appearance: PageAppearance;
   onAppearance: <K extends keyof PageAppearance>(key: K, value: PageAppearance[K]) => void;
+  /** People who can't edit the page see its appearance but can't change it. */
+  appearanceReadOnly?: boolean;
   handlers: PageActionsHandlers;
 }) {
+  // Viewers see how the page looks but can't change it (the database
+  // refuses it too: guard_page_edit).
+  const setLook: typeof onAppearance = appearanceReadOnly ? () => {} : onAppearance;
+  const lookStyle = appearanceReadOnly
+    ? { opacity: 0.5, pointerEvents: "none" as const }
+    : undefined;
   const [confirmDelete, setConfirmDelete] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -337,27 +345,27 @@ export function PageActionsMenu({
       <>
         <BottomSheet title="Actions" onClose={onClose}>
           <SheetGroup>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", padding: 6, gap: 4 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", padding: 6, gap: 4, ...lookStyle }}>
               <FontCard
                 glyph="Ag" label="Default"
                 family="'Poppins', system-ui, sans-serif"
                 size={24} weight={700} letterSpacing="-0.04em"
                 selected={appearance.font === "default"}
-                onClick={() => onAppearance("font", "default")}
+                onClick={() => setLook("font", "default")}
               />
               <FontCard
                 glyph="Ag" label="Serif"
                 family="'Newsreader', Georgia, serif"
                 size={27} weight={600}
                 selected={appearance.font === "serif"}
-                onClick={() => onAppearance("font", "serif" as PageFont)}
+                onClick={() => setLook("font", "serif" as PageFont)}
               />
               <FontCard
                 glyph="Ag" label="Mono"
                 family="'Spline Sans Mono', ui-monospace, monospace"
                 size={24} weight={500}
                 selected={appearance.font === "mono"}
-                onClick={() => onAppearance("font", "mono" as PageFont)}
+                onClick={() => setLook("font", "mono" as PageFont)}
               />
             </div>
           </SheetGroup>
@@ -378,9 +386,11 @@ export function PageActionsMenu({
             <SheetRow icon={P.trash} label="Delete page" danger onClick={() => setConfirmDelete(true)} />
           </SheetGroup>
           <SheetGroup>
-            <SheetRow icon={P.small} label="Small text" onClick={() => onAppearance("small", !appearance.small)} trailing={<SheetSwitch on={appearance.small} />} />
-            <SheetRow icon={P.wide} label="Full width" onClick={() => onAppearance("wide", !appearance.wide)} trailing={<SheetSwitch on={appearance.wide} />} />
-            <SheetRow icon={P.lock} label="Lock editing" onClick={() => onAppearance("locked", !appearance.locked)} trailing={<SheetSwitch on={appearance.locked} />} />
+            <div style={lookStyle}>
+            <SheetRow icon={P.small} label="Small text" onClick={() => setLook("small", !appearance.small)} trailing={<SheetSwitch on={appearance.small} />} />
+            <SheetRow icon={P.wide} label="Full width" onClick={() => setLook("wide", !appearance.wide)} trailing={<SheetSwitch on={appearance.wide} />} />
+            <SheetRow icon={P.lock} label="Lock editing" onClick={() => setLook("locked", !appearance.locked)} trailing={<SheetSwitch on={appearance.locked} />} />
+            </div>
           </SheetGroup>
           <SheetGroup>
             <SheetRow icon={P.people} label="Who can see this" hint={whoLabel} onClick={pick(handlers.onOpenPermissions)} />
@@ -432,50 +442,55 @@ export function PageActionsMenu({
             {/* GROUP 1 — Typeface */}
             <div style={{
               display: "grid", gridTemplateColumns: "1fr 1fr 1fr",
-              gap: 3, padding: "4px 3px 6px",
+              gap: 3, padding: "4px 3px 6px", ...lookStyle,
             }}>
               <FontCard
                 glyph="Ag" label="Default"
                 family="'Poppins', system-ui, sans-serif"
                 size={17} weight={700} letterSpacing="-0.04em"
                 selected={appearance.font === "default"}
-                onClick={() => onAppearance("font", "default")}
+                onClick={() => setLook("font", "default")}
               />
               <FontCard
                 glyph="Ag" label="Serif"
                 family="'Newsreader', Georgia, serif"
                 size={19.5} weight={600}
                 selected={appearance.font === "serif"}
-                onClick={() => onAppearance("font", "serif" as PageFont)}
+                onClick={() => setLook("font", "serif" as PageFont)}
               />
               <FontCard
                 glyph="Ag" label="Mono"
                 family="'Spline Sans Mono', ui-monospace, monospace"
                 size={17.5} weight={500}
                 selected={appearance.font === "mono"}
-                onClick={() => onAppearance("font", "mono" as PageFont)}
+                onClick={() => setLook("font", "mono" as PageFont)}
               />
             </div>
             <GroupSep />
 
             {/* GROUP 2 — Layout toggles */}
-            <div>
+            <div style={lookStyle}>
               <ToggleRow
                 icon={P.small} label="Small text"
                 on={appearance.small}
-                onChange={() => onAppearance("small", !appearance.small)}
+                onChange={() => setLook("small", !appearance.small)}
               />
               <ToggleRow
                 icon={P.wide} label="Full width"
                 on={appearance.wide}
-                onChange={() => onAppearance("wide", !appearance.wide)}
+                onChange={() => setLook("wide", !appearance.wide)}
               />
               <ToggleRow
                 icon={P.lock} label="Lock editing"
                 on={appearance.locked}
-                onChange={() => onAppearance("locked", !appearance.locked)}
+                onChange={() => setLook("locked", !appearance.locked)}
               />
             </div>
+            {appearanceReadOnly ? (
+              <div className="gio-mfoot">
+                Only people who can edit this page change how it looks.
+              </div>
+            ) : null}
             <GroupSep />
 
             {/* GROUP 3 — Page actions */}

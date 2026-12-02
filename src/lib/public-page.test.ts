@@ -69,3 +69,18 @@ describe("public page covers", () => {
     expect(html.indexOf('class="pub-cover"')).toBeLessThan(html.indexOf("<main>"));
   });
 });
+
+describe("public page appearance", () => {
+  it("carries the page's font, Small text and Full width onto the document", async () => {
+    const { publicBodyAttrs } = await import("./public-page");
+    const page = data({ appearance: { font: "serif", small: true, wide: true } } as never);
+    expect(publicBodyAttrs(page)).toBe(' data-font="serif" data-small="1" data-wide="1"');
+    expect(publicBodyAttrs(data())).toBe(' data-font="default"');
+    const html = publicPageHtml(page, "tok", new Map(), "");
+    expect(html).toMatch(/<body[^>]* data-font="serif" data-small="1" data-wide="1">/);
+    // A database page is always wide, whatever it says.
+    expect(publicBodyAttrs(data({ is_database: true, appearance: { wide: true } } as never))).toBe(
+      ' data-font="default" class="pub-wide"',
+    );
+  });
+});

@@ -863,6 +863,29 @@ from the Actions sheet.
   image into the new page's own folder (copyCover). Public pages show it
   (get_published_page's page.cover; an upload is signed for the visitor).
 
+## Decisions (Allan, 2026-12-01: page appearance is the page's)
+A page's font (Default · Serif · Mono), Small text, Full width and Lock
+editing belong to the page, for everyone and for its public link, as in
+Notion (until now each browser kept its own). Allan took the recommended
+answers: Lock editing is shared too; a browser's old choice carries over
+once; they don't move the Edited stamp or make a history version; exports
+stay as they are.
+- pages.appearance is null (the defaults) or { font, small, wide, locked },
+  each optional; page_appearance_ok checks it. Changing it needs edit
+  rights (guard_page_edit); pages_touch and the history snapshot ignore it.
+- usePageAppearance (src/lib/page-appearance.ts) reads it from the page and
+  saves a change at once for everyone (a failure puts it back). The ⋯ menu
+  and the phone's Actions sheet show it to everyone; people who can't edit
+  the page see it greyed with "Only people who can edit this page change
+  how it looks." A locked page shows a "Locked" chip in its meta row,
+  which unlocks it for people who can edit.
+- The old per-browser choice (localStorage gio:pageui:<page>) is saved to
+  the page once, when someone who can edit opens a page with nothing saved
+  (shouldCarryOver), then forgotten.
+- Public pages follow it (get_published_page's page.appearance,
+  publicBodyAttrs): the font, Small text (title 32, H1 26, H2 21, H3 18,
+  body 14) and Full width (1040px); a database page stays wide.
+
 ## Working agreement
 - Build ONLY what the task message asks. Never scaffold ahead.
 - Finish every task by listing exactly which files changed, then stop.
