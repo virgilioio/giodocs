@@ -3,6 +3,7 @@ import type { Block } from "./types";
 import type { PublishedPage } from "./public-links";
 import { publicHref } from "./public-database";
 import { coverObjectPosition, galleryCover, type PageCover } from "./page-cover";
+import { DEFAULT_APPEARANCE, readAppearance } from "./page-appearance";
 
 export { publicHref };
 
@@ -69,6 +70,11 @@ export function publicPageHtml(
   );
   // Links in the page open in a new tab; the pages inside it open here.
   html = html.replace("<head>", () => `<head>\n<base target="_blank"/>`);
+  // How the page looks, as in the app: its font, Small text, Full width.
+  html = html.replace(
+    /<body([^>]*)>/,
+    (_, attrs: string) => `<body${attrs}${publicBodyAttrs(data)}>`,
+  );
   const coverHtml = cover ? publicCoverHtml(cover.cover, cover.url ?? null) : "";
   if (coverHtml) html = html.replace(/<body([^>]*)>/, (m) => `${m}\n${coverHtml}`);
   if (dbs) {
@@ -76,7 +82,6 @@ export function publicPageHtml(
     html = html.replace(/<p>GIOPUBDB(\d+)X<\/p>/g, (_, n: string) =>
       isDb ? dbs.page() : dbs.inline(views[Number(n)]),
     );
-    if (isDb) html = html.replace("<body>", () => `<body class="pub-wide">`);
     if (data.page.database_id) {
       const props = dbs.rowProps();
       if (props) html = html.replace("<main>", () => `${props}\n<main>`);
@@ -96,6 +101,17 @@ export function publicPageHtml(
     );
   }
   return html;
+}
+
+/** The body's attributes for the page's appearance (public-page.tsx styles
+ *  them); a database page is always wide. */
+export function publicBodyAttrs(data: PublishedPage): string {
+  const a = readAppearance(data.page.appearance) ?? DEFAULT_APPEARANCE;
+  const parts = [` data-font="${a.font}"`];
+  if (a.small) parts.push(` data-small="1"`);
+  if (data.page.is_database) parts.push(` class="pub-wide"`);
+  else if (a.wide) parts.push(` data-wide="1"`);
+  return parts.join("");
 }
 
 /** The cover at the top of a public page: a gallery colour, or an image

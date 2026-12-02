@@ -37,6 +37,9 @@ export type PageListItem = Pick<
 
 export type PageFull = Omit<PageRow, "search_tsv"> & {
   archived_at?: string | null;
+  /** How the page looks (src/lib/page-appearance.ts); the generated row
+   *  carries it once its migration is applied. */
+  appearance?: unknown;
 };
 
 export type Block = {

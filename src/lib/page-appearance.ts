@@ -1,14 +1,21 @@
 /**
- * Per-page, per-device appearance overrides. Never touches the database and
- * never rides on global Preferences.
+ * A page's appearance: its font, Small text, Full width and Lock editing.
  *
- * Backed by a module-level useSyncExternalStore (like view-drafts-store.ts)
- * so every mount that reads pageId `X` — the topbar menu that toggles the
- * values AND the page body that must render with them — observes the SAME
- * state. Values are persisted to localStorage for durability across reloads.
+ * Since 2026-12-01 (Allan, Notion's way) these belong to the page, for
+ * everyone who opens it and for its public link: pages.appearance, checked
+ * by page_appearance_ok, changed only by people who can edit the page
+ * (guard_page_edit), and never moving the Edited stamp or the history.
+ * Before that each browser kept its own choice in localStorage; such a
+ * choice is carried over once (useCarryOverAppearance) and then forgotten.
  */
 
-import { useSyncExternalStore } from "react";
+import { useCallback } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { usePage } from "@/hooks/use-workspace-data";
+import { qk } from "./query-keys";
+import { useToast } from "./toast";
+import type { PageFull } from "./types";
 
 export type PageFont = "default" | "serif" | "mono";
 
@@ -19,96 +26,128 @@ export type PageAppearance = {
   locked: boolean;
 };
 
-const DEFAULT: PageAppearance = {
+export const DEFAULT_APPEARANCE: PageAppearance = {
   font: "default",
   small: false,
   wide: false,
   locked: false,
 };
 
-function keyFor(pageId: string): string {
-  return `gio:pageui:${pageId}`;
+const FONTS: readonly PageFont[] = ["default", "serif", "mono"];
+
+/** A stored appearance, read defensively; null when the page has none (it
+ *  then shows the defaults). */
+export function readAppearance(raw: unknown): PageAppearance | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const r = raw as Record<string, unknown>;
+  return {
+    font: FONTS.includes(r.font as PageFont) ? (r.font as PageFont) : "default",
+    small: r.small === true,
+    wide: r.wide === true,
+    locked: r.locked === true,
+  };
 }
 
-function readFromStorage(pageId: string): PageAppearance {
-  if (typeof window === "undefined") return DEFAULT;
+/** Does this differ from the defaults? */
+export function isCustomAppearance(a: PageAppearance | null): boolean {
+  if (!a) return false;
+  return (
+    a.font !== DEFAULT_APPEARANCE.font ||
+    a.small !== DEFAULT_APPEARANCE.small ||
+    a.wide !== DEFAULT_APPEARANCE.wide ||
+    a.locked !== DEFAULT_APPEARANCE.locked
+  );
+}
+
+/* ── The old per-browser choice (before 2026-12-01) ── */
+
+const localKey = (pageId: string) => `gio:pageui:${pageId}`;
+
+/** What this browser chose for the page before appearance was the page's,
+ *  or null. */
+export function readLocalAppearance(pageId: string): PageAppearance | null {
+  if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(keyFor(pageId));
-    if (!raw) return DEFAULT;
-    const parsed = JSON.parse(raw) as Partial<PageAppearance>;
-    return { ...DEFAULT, ...parsed };
+    const raw = window.localStorage.getItem(localKey(pageId));
+    return raw ? readAppearance(JSON.parse(raw)) : null;
   } catch {
-    return DEFAULT;
+    return null;
   }
 }
 
-// Module-scoped store. Each pageId gets ONE object identity that every
-// consumer subscribes to, so an update in the topbar menu is observable
-// by the page body in the same render pass.
-const cache = new Map<string, PageAppearance>();
-const listeners = new Set<() => void>();
-
-function emit() {
-  for (const l of listeners) l();
-}
-
-function getFor(pageId: string): PageAppearance {
-  let v = cache.get(pageId);
-  if (!v) {
-    v = readFromStorage(pageId);
-    cache.set(pageId, v);
-  }
-  return v;
-}
-
-function setFor<K extends keyof PageAppearance>(
-  pageId: string,
-  key: K,
-  value: PageAppearance[K],
-): void {
-  const cur = getFor(pageId);
-  if (cur[key] === value) return;
-  const next: PageAppearance = { ...cur, [key]: value };
-  cache.set(pageId, next);
+export function clearLocalAppearance(pageId: string): void {
   try {
-    window.localStorage.setItem(keyFor(pageId), JSON.stringify(next));
+    window.localStorage.removeItem(localKey(pageId));
   } catch {
-    /* ignore quota / disabled storage */
+    /* storage unavailable */
   }
-  emit();
 }
 
-// Cross-tab sync: another tab writing localStorage invalidates our cache
-// entry for that page.
-if (typeof window !== "undefined") {
-  window.addEventListener("storage", (e) => {
-    if (!e.key || !e.key.startsWith("gio:pageui:")) return;
-    const pageId = e.key.slice("gio:pageui:".length);
-    cache.set(pageId, readFromStorage(pageId));
-    emit();
+/** Should a browser's old choice be saved to the page? Only by someone who
+ *  can edit it, only onto a page with nothing saved, only when it isn't
+ *  just the defaults. */
+export function shouldCarryOver(
+  stored: unknown,
+  local: PageAppearance | null,
+  canEdit: boolean,
+): boolean {
+  return canEdit && readAppearance(stored) === null && isCustomAppearance(local);
+}
+
+/* ── Reading and changing it ── */
+
+function useSaveAppearance() {
+  const qc = useQueryClient();
+  const toast = useToast();
+  return useMutation({
+    mutationFn: async (v: { pageId: string; next: PageAppearance }) => {
+      const { error } = await supabase
+        .from("pages")
+        .update({ appearance: v.next } as never)
+        .eq("id", v.pageId);
+      if (error) throw error;
+    },
+    onMutate: async (v) => {
+      await qc.cancelQueries({ queryKey: qk.page(v.pageId) });
+      const snap = qc.getQueryData<PageFull | null>(qk.page(v.pageId)) ?? null;
+      qc.setQueryData<PageFull | null>(qk.page(v.pageId), (prev) =>
+        prev ? ({ ...prev, appearance: v.next } as PageFull) : prev,
+      );
+      return { snap };
+    },
+    onError: (err, v, ctx) => {
+      if (ctx?.snap !== undefined) qc.setQueryData(qk.page(v.pageId), ctx.snap);
+      const e = err as { code?: string };
+      toast.push(
+        e.code === "42501"
+          ? "Only people who can edit this page change how it looks."
+          : "Couldn’t change how the page looks. Check your connection and try again.",
+      );
+    },
   });
 }
 
+/** The page's appearance and a way to change one part of it (saved for
+ *  everyone at once; a failure puts the old one back). */
 export function usePageAppearance(pageId: string): {
   app: PageAppearance;
   set: <K extends keyof PageAppearance>(key: K, value: PageAppearance[K]) => void;
+  replace: (next: PageAppearance) => void;
 } {
-  const app = useSyncExternalStore(
-    (l) => {
-      listeners.add(l);
-      return () => listeners.delete(l);
-    },
-    () => getFor(pageId),
-    () => getFor(pageId),
+  const pageQ = usePage(pageId);
+  const stored = readAppearance(
+    (pageQ.data as { appearance?: unknown } | null | undefined)?.appearance,
   );
-  const set = <K extends keyof PageAppearance>(key: K, value: PageAppearance[K]) => {
-    setFor(pageId, key, value);
-  };
-  return { app, set };
-}
-
-/** Test hook — clears the in-memory cache. Never call from product code. */
-export function __resetPageAppearanceForTest(): void {
-  cache.clear();
-  emit();
+  const app = stored ?? DEFAULT_APPEARANCE;
+  const save = useSaveAppearance();
+  const { mutate } = save;
+  const replace = useCallback((next: PageAppearance) => mutate({ pageId, next }), [mutate, pageId]);
+  const set = useCallback(
+    <K extends keyof PageAppearance>(key: K, value: PageAppearance[K]) => {
+      if (app[key] === value) return;
+      mutate({ pageId, next: { ...app, [key]: value } });
+    },
+    [app, mutate, pageId],
+  );
+  return { app, set, replace };
 }

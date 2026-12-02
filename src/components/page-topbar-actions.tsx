@@ -321,15 +321,15 @@ export function PageTopbarActions({
   // Who may change the cover: the page view's own rule (canEditPage there).
   const { user } = useAuth();
   const meId = user?.id ?? "";
-  const canEditCover =
+  const canEditPage =
     !!page &&
-    !app.locked &&
     ((page.access_type === "workspace" &&
       (page.ws_role !== "view" ||
         (members as Array<{ user_id: string; role?: string }>).some(
           (m) => m.user_id === meId && m.role === "owner",
         ))) ||
       (accessQ.data ?? []).some((a) => a.user_id === meId && a.capability === "write"));
+  const canEditCover = canEditPage && !app.locked;
   const memberCount = members.length;
   const editedName = useMemo(() => {
     if (!listRow) return null;
@@ -561,6 +561,7 @@ export function PageTopbarActions({
       access={access}
       appearance={app}
       onAppearance={setAppearance}
+      appearanceReadOnly={!!page && !accessQ.isPending && !canEditPage}
       favorite={favorite}
       sheet={phone}
       handlers={{

@@ -39,6 +39,8 @@ export type PublishedPage = {
     verified_by?: string | null;
     /** Its cover (src/lib/page-cover.ts). */
     cover?: unknown;
+    /** How it looks: font, Small text, Full width (src/lib/page-appearance.ts). */
+    appearance?: unknown;
   };
   /** From the published page down to this one. */
   path: Array<{ id: string; title: string | null; icon: string | null }>;
