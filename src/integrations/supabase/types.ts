@@ -565,6 +565,7 @@ export type Database = {
       pages: {
         Row: {
           access_type: string
+          appearance: Json | null
           archived_at: string | null
           blocks: NonNullable<Json>
           cover: Json | null
@@ -595,6 +596,7 @@ export type Database = {
         ComputedFields: "can_edit_page_row"
         Insert: {
           access_type?: string
+          appearance?: Json | null
           archived_at?: string | null
           blocks?: NonNullable<Json>
           cover?: Json | null
@@ -623,6 +625,7 @@ export type Database = {
         }
         Update: {
           access_type?: string
+          appearance?: Json | null
           archived_at?: string | null
           blocks?: NonNullable<Json>
           cover?: Json | null
@@ -1410,6 +1413,7 @@ export type Database = {
         }
         Returns: Json
       }
+      page_appearance_ok: { Args: { p: Json }; Returns: boolean }
       page_backlinks: {
         Args: { p_page: string }
         Returns: {
@@ -1622,6 +1626,7 @@ export type Database = {
         Args: { p_key: string; p_page: string; p_value: Json }
         Returns: {
           access_type: string
+          appearance: Json | null
           archived_at: string | null
           blocks: NonNullable<Json>
           cover: Json | null
@@ -1689,6 +1694,7 @@ export type Database = {
         Args: { p_page: string }
         Returns: {
           access_type: string
+          appearance: Json | null
           archived_at: string | null
           blocks: NonNullable<Json>
           cover: Json | null

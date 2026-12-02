@@ -103,7 +103,7 @@ function useSaveAppearance() {
     mutationFn: async (v: { pageId: string; next: PageAppearance }) => {
       const { error } = await supabase
         .from("pages")
-        .update({ appearance: v.next } as never)
+        .update({ appearance: v.next })
         .eq("id", v.pageId);
       if (error) throw error;
     },
@@ -111,7 +111,7 @@ function useSaveAppearance() {
       await qc.cancelQueries({ queryKey: qk.page(v.pageId) });
       const snap = qc.getQueryData<PageFull | null>(qk.page(v.pageId)) ?? null;
       qc.setQueryData<PageFull | null>(qk.page(v.pageId), (prev) =>
-        prev ? ({ ...prev, appearance: v.next } as PageFull) : prev,
+        prev ? { ...prev, appearance: v.next } : prev,
       );
       return { snap };
     },
@@ -135,9 +135,7 @@ export function usePageAppearance(pageId: string): {
   replace: (next: PageAppearance) => void;
 } {
   const pageQ = usePage(pageId);
-  const stored = readAppearance(
-    (pageQ.data as { appearance?: unknown } | null | undefined)?.appearance,
-  );
+  const stored = readAppearance(pageQ.data?.appearance);
   const app = stored ?? DEFAULT_APPEARANCE;
   const save = useSaveAppearance();
   const { mutate } = save;
